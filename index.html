@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Length, weight, temperature, volume and more — instant unit conversion.">
+<link rel="icon" href="icons/icon-192.png">
+<title>単位変換</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#fff}
+  body{margin:0;background:#fff;color:#17202b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .topbar .hint{font-size:14px;color:#5b6b7c;margin:0}
+  .lang{display:flex;align-items:center;gap:6px;flex:none}
+  .lang svg{width:18px;height:18px;stroke:#5b6b7c}
+  .lang select{min-height:40px;border:1px solid #d7dee7;border-radius:10px;background:#fff;padding:0 8px;font-size:14px;max-width:150px}
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .cat{min-height:52px;border:1px solid #d7dee7;background:#fff;border-radius:14px;padding:8px 4px;font-size:14px;font-weight:600;color:#33475e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.15}
+  .cat svg{width:20px;height:20px;stroke:#7a8b9d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .cat[aria-pressed="true"]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
+  .cat[aria-pressed="true"] svg{stroke:#fff}
+  .card{border:1px solid #e2e8f0;border-radius:20px;padding:18px;box-shadow:0 6px 24px rgba(15,40,70,.05)}
+  .field label{display:block;font-size:13px;font-weight:700;color:#5b6b7c;margin:0 0 6px}
+  .row{display:flex;gap:10px}
+  .row input[type="text"]{flex:1.2;min-width:0;min-height:60px;border:1.5px solid #cbd6e2;border-radius:14px;padding:0 14px;font-size:26px;font-weight:700;background:#fff}
+  .row input[type="text"]:focus{outline:2px solid #0b6bcb;outline-offset:1px;border-color:#0b6bcb}
+  .row select{flex:1;min-width:0;min-height:60px;border:1.5px solid #cbd6e2;border-radius:14px;padding:0 10px;font-size:16px;background:#fff}
+  .swaprow{display:flex;align-items:center;gap:12px;margin:14px 0}
+  .swaprow .line{flex:1;height:1px;background:#e2e8f0}
+  #swap{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid #cbd6e2;background:#f2f7fc;display:grid;place-items:center;transition:transform .35s}
+  #swap svg{width:22px;height:22px;stroke:#0b6bcb;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #swap:active{transform:scale(.94)}
+  .resultbox{background:#f2f7fc;border-radius:16px;padding:16px;margin-top:4px}
+  .resultbox .rlabel{font-size:13px;font-weight:700;color:#5b6b7c}
+  .resultline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #result{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.01em;word-break:break-all;line-height:1.15}
+  #resultUnit{font-size:20px;font-weight:700;color:#0b6bcb}
+  #formula{margin:8px 0 0;color:#5b6b7c;font-size:14px;word-break:break-all}
+  .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{min-height:48px;border-radius:12px;border:1px solid #cbd6e2;background:#fff;padding:0 18px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
+  .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  section{margin-top:26px}
+  h2{font-size:17px;margin:0 0 4px}
+  .sub{margin:0 0 12px;color:#5b6b7c;font-size:13px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px}
+  .preset{min-height:44px;border:1px solid #d7dee7;background:#fff;border-radius:999px;padding:0 16px;font-size:15px;font-weight:600;color:#0b4f96}
+  .preset:active{background:#eaf3fc}
+  .alllist{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden}
+  .allrow{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:0;border-bottom:1px solid #eef2f7;padding:10px 14px;text-align:start;font-size:15px}
+  .allrow:last-child{border-bottom:0}
+  .allrow:active{background:#f2f7fc}
+  .allrow .uname{color:#33475e}
+  .allrow .uname b{color:#17202b}
+  .allrow .uval{font-weight:700;text-align:end;word-break:break-all}
+  .allrow.current{background:#eaf3fc}
+  .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:#17202b;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:10;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  [dir="rtl"] .allrow .uval{text-align:left}
+  @media (max-width:480px){
+    .cats{grid-template-columns:repeat(4,1fr);gap:6px}
+    .cat{font-size:12.5px;min-height:50px;border-radius:12px}
+    .card{padding:14px;border-radius:16px}
+    .row input[type="text"]{font-size:22px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(){});});}</script>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <p class="hint" id="hint"></p>
+    <div class="lang">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+      <select id="langSel" aria-label="Language"></select>
+    </div>
+  </div>
+
+  <div class="cats" id="cats" role="group"></div>
+
+  <div class="card">
+    <div class="field">
+      <label for="value" id="fromLabel"></label>
+      <div class="row">
+        <input type="text" id="value" inputmode="decimal" autocomplete="off" value="1">
+        <select id="fromUnit" aria-label="From unit"></select>
+      </div>
+    </div>
+
+    <div class="swaprow">
+      <div class="line"></div>
+      <button id="swap" type="button" aria-label="Swap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></svg>
+      </button>
+      <div class="line"></div>
+    </div>
+
+    <div class="field">
+      <label for="toUnit" id="toLabel"></label>
+      <div class="row">
+        <select id="toUnit" aria-label="To unit" style="flex:1"></select>
+      </div>
+    </div>
+
+    <div class="resultbox" aria-live="polite">
+      <div class="rlabel" id="resultLabel"></div>
+      <div class="resultline"><span id="result">–</span><span id="resultUnit"></span></div>
+      <p id="formula"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="copyBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        <span id="copyLabel"></span>
+      </button>
+      <button class="btn" id="clearBtn" type="button"><span id="clearLabel"></span></button>
+    </div>
+  </div>
+
+  <section>
+    <h2 id="commonTitle"></h2>
+    <p class="sub" id="commonSub"></p>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section>
+    <h2 id="allTitle"></h2>
+    <p class="sub" id="allSub"></p>
+    <div class="alllist" id="allList"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- data: factor = how many base units one unit equals ---------- */
+var CATS = [
+ {id:"length", icon:'<path d="M3 17 17 3l4 4L7 21z"/><path d="m8 16 1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5"/>', units:[
+   ["mm","millimeter",0.001],["cm","centimeter",0.01],["m","meter",1],["km","kilometer",1000],
+   ["in","inch",0.0254],["ft","foot",0.3048],["yd","yard",0.9144],["mi","mile",1609.344],["nmi","nautical-mile",1852]]},
+ {id:"weight", icon:'<path d="M6 8h12l1.5 12h-15z"/><path d="M9 8a3 3 0 0 1 6 0"/>', units:[
+   ["mg","milligram",1e-6],["g","gram",0.001],["kg","kilogram",1],["t","metric-ton",1000],
+   ["oz","ounce",0.028349523125],["lb","pound",0.45359237],["st","stone",6.35029318]]},
+ {id:"temp", icon:'<path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="17.5" r="1.6"/>', units:[
+   ["°C","celsius",1],["°F","fahrenheit",1],["K","kelvin",1]]},
+ {id:"volume", icon:'<path d="M6 3h12l-1.5 18h-9z"/><path d="M6.8 9h10.4"/>', units:[
+   ["mL","milliliter",0.001],["L","liter",1],["m³","cubic-meter",1000],
+   ["tsp","teaspoon",0.00492892159],["tbsp","tablespoon",0.0147867648],["cup","cup",0.236588237],
+   ["fl oz","fluid-ounce",0.0295735296],["pt","pint",0.473176473],["qt","quart",0.946352946],["gal","gallon",3.785411784]]},
+ {id:"area", icon:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/>', units:[
+   ["cm²","square-centimeter",0.0001],["m²","square-meter",1],["km²","square-kilometer",1e6],["ha","hectare",10000],
+   ["in²","square-inch",0.00064516],["ft²","square-foot",0.09290304],["acre","acre",4046.8564224],["mi²","square-mile",2589988.110336],
+   ["坪","tsubo",3.305785],["畳","jo",1.62]]},
+ {id:"speed", icon:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 18h20"/>', units:[
+   ["m/s","meter-per-second",1],["km/h","kilometer-per-hour",1/3.6],["mph","mile-per-hour",0.44704],
+   ["kn","knot",0.514444444],["ft/s","foot-per-second",0.3048]]},
+ {id:"time", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', units:[
+   ["ms","millisecond",0.001],["s","second",1],["min","minute",60],["h","hour",3600],
+   ["day","day",86400],["week","week",604800],["year","year",31557600]]},
+ {id:"data", icon:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M8 15h4"/>', units:[
+   ["bit","bit",0.125],["B","byte",1],["KB","kilobyte",1000],["MB","megabyte",1e6],["GB","gigabyte",1e9],["TB","terabyte",1e12],
+   ["KiB","kibibyte",1024],["MiB","mebibyte",1048576],["GiB","gibibyte",1073741824],["TiB","tebibyte",1099511627776]]}
+];
+var DEFAULTS = {length:["km","mi"],weight:["kg","lb"],temp:["°C","°F"],volume:["L","gal"],
+  area:["m²","ft²"],speed:["km/h","mph"],time:["h","min"],data:["GB","MB"]};
+var PRESETS = [
+  ["length",1,"in","cm"],["length",1,"mi","km"],["length",1,"ft","cm"],["length",100,"km","mi"],
+  ["weight",1,"lb","kg"],["weight",500,"g","oz"],["weight",1,"kg","lb"],
+  ["temp",100,"°F","°C"],["temp",37,"°C","°F"],["temp",0,"°C","K"],
+  ["volume",1,"gal","L"],["volume",1,"cup","mL"],["volume",500,"mL","fl oz"],
+  ["area",1,"acre","m²"],["area",1,"坪","m²"],
+  ["speed",60,"mph","km/h"],["speed",100,"km/h","mph"],
+  ["time",1,"day","h"],["time",90,"min","h"],
+  ["data",1,"GB","MB"],["data",1,"GiB","GB"]
+];
+
+/* ---------- i18n (12 languages) ---------- */
+var LANGS = [["ja","日本語"],["en","English"],["es","Español"],["fr","Français"],["de","Deutsch"],
+ ["pt","Português"],["it","Italiano"],["ru","Русский"],["zh","中文"],["ko","한국어"],["hi","हिन्दी"],["ar","العربية"]];
+var T = {
+ ja:{hint:"数値を入れるだけで、すぐに変換できます",from:"変換前",to:"変換先",result:"結果",copy:"結果をコピー",clear:"クリア",copied:"コピーしました",common:"よく使う変換",commonSub:"タップすると、その変換がすぐ表示されます",all:"すべての単位",allSub:"今の数値を、この種類の全単位で表示しています。タップでコピーできます",swap:"入れ替え",cats:{length:"長さ",weight:"重さ",temp:"温度",volume:"容量",area:"面積",speed:"速度",time:"時間",data:"データ"}},
+ en:{hint:"Type a number and it converts instantly",from:"From",to:"To",result:"Result",copy:"Copy result",clear:"Clear",copied:"Copied",common:"Common conversions",commonSub:"Tap one to see it right away",all:"All units",allSub:"Your value in every unit of this kind. Tap a row to copy it",swap:"Swap",cats:{length:"Length",weight:"Weight",temp:"Temperature",volume:"Volume",area:"Area",speed:"Speed",time:"Time",data:"Data"}},
+ es:{hint:"Escribe un número y se convierte al instante",from:"De",to:"A",result:"Resultado",copy:"Copiar resultado",clear:"Borrar",copied:"Copiado",common:"Conversiones comunes",commonSub:"Toca una para verla al instante",all:"Todas las unidades",allSub:"Tu valor en cada unidad de este tipo. Toca una fila para copiarla",swap:"Intercambiar",cats:{length:"Longitud",weight:"Peso",temp:"Temperatura",volume:"Volumen",area:"Superficie",speed:"Velocidad",time:"Tiempo",data:"Datos"}},
+ fr:{hint:"Saisissez un nombre, la conversion est instantanée",from:"De",to:"Vers",result:"Résultat",copy:"Copier le résultat",clear:"Effacer",copied:"Copié",common:"Conversions courantes",commonSub:"Touchez-en une pour l'afficher",all:"Toutes les unités",allSub:"Votre valeur dans chaque unité. Touchez une ligne pour la copier",swap:"Inverser",cats:{length:"Longueur",weight:"Poids",temp:"Température",volume:"Volume",area:"Surface",speed:"Vitesse",time:"Temps",data:"Données"}},
+ de:{hint:"Zahl eingeben – sofort umgerechnet",from:"Von",to:"Nach",result:"Ergebnis",copy:"Ergebnis kopieren",clear:"Löschen",copied:"Kopiert",common:"Häufige Umrechnungen",commonSub:"Tippen, um sie sofort zu sehen",all:"Alle Einheiten",allSub:"Ihr Wert in jeder Einheit. Zeile antippen zum Kopieren",swap:"Tauschen",cats:{length:"Länge",weight:"Gewicht",temp:"Temperatur",volume:"Volumen",area:"Fläche",speed:"Geschwindigkeit",time:"Zeit",data:"Daten"}},
+ pt:{hint:"Digite um número e converte na hora",from:"De",to:"Para",result:"Resultado",copy:"Copiar resultado",clear:"Limpar",copied:"Copiado",common:"Conversões comuns",commonSub:"Toque em uma para ver na hora",all:"Todas as unidades",allSub:"Seu valor em cada unidade. Toque numa linha para copiar",swap:"Inverter",cats:{length:"Comprimento",weight:"Peso",temp:"Temperatura",volume:"Volume",area:"Área",speed:"Velocidade",time:"Tempo",data:"Dados"}},
+ it:{hint:"Inserisci un numero e si converte subito",from:"Da",to:"A",result:"Risultato",copy:"Copia risultato",clear:"Cancella",copied:"Copiato",common:"Conversioni comuni",commonSub:"Tocca per vederla subito",all:"Tutte le unità",allSub:"Il tuo valore in ogni unità. Tocca una riga per copiarla",swap:"Scambia",cats:{length:"Lunghezza",weight:"Peso",temp:"Temperatura",volume:"Volume",area:"Area",speed:"Velocità",time:"Tempo",data:"Dati"}},
+ ru:{hint:"Введите число — перевод мгновенный",from:"Из",to:"В",result:"Результат",copy:"Копировать результат",clear:"Очистить",copied:"Скопировано",common:"Частые переводы",commonSub:"Нажмите, чтобы сразу увидеть",all:"Все единицы",allSub:"Ваше значение во всех единицах. Нажмите строку, чтобы скопировать",swap:"Поменять",cats:{length:"Длина",weight:"Вес",temp:"Температура",volume:"Объём",area:"Площадь",speed:"Скорость",time:"Время",data:"Данные"}},
+ zh:{hint:"输入数字，立即换算",from:"从",to:"到",result:"结果",copy:"复制结果",clear:"清除",copied:"已复制",common:"常用换算",commonSub:"点一下即可查看",all:"全部单位",allSub:"当前数值在该类别所有单位下的结果，点一行即可复制",swap:"交换",cats:{length:"长度",weight:"重量",temp:"温度",volume:"容量",area:"面积",speed:"速度",time:"时间",data:"数据"}},
+ ko:{hint:"숫자를 입력하면 바로 변환됩니다",from:"변환 전",to:"변환 후",result:"결과",copy:"결과 복사",clear:"지우기",copied:"복사했습니다",common:"자주 쓰는 변환",commonSub:"탭하면 바로 표시됩니다",all:"모든 단위",allSub:"현재 값을 이 종류의 모든 단위로 표시합니다. 탭하면 복사됩니다",swap:"바꾸기",cats:{length:"길이",weight:"무게",temp:"온도",volume:"용량",area:"면적",speed:"속도",time:"시간",data:"데이터"}},
+ hi:{hint:"संख्या लिखें, तुरंत बदल जाएगा",from:"से",to:"में",result:"परिणाम",copy:"परिणाम कॉपी करें",clear:"साफ़ करें",copied:"कॉपी हो गया",common:"आम रूपांतरण",commonSub:"देखने के लिए किसी एक पर टैप करें",all:"सभी इकाइयाँ",allSub:"इस प्रकार की हर इकाई में आपका मान। कॉपी करने के लिए पंक्ति पर टैप करें",swap:"बदलें",cats:{length:"लंबाई",weight:"वज़न",temp:"तापमान",volume:"आयतन",area:"क्षेत्रफल",speed:"गति",time:"समय",data:"डेटा"}},
+ ar:{hint:"اكتب رقمًا وسيتم التحويل فورًا",from:"من",to:"إلى",result:"النتيجة",copy:"نسخ النتيجة",clear:"مسح",copied:"تم النسخ",common:"تحويلات شائعة",commonSub:"اضغط على واحد لعرضه فورًا",all:"كل الوحدات",allSub:"قيمتك بكل وحدات هذا النوع. اضغط على سطر لنسخه",swap:"تبديل",cats:{length:"الطول",weight:"الوزن",temp:"الحرارة",volume:"الحجم",area:"المساحة",speed:"السرعة",time:"الوقت",data:"البيانات"}}
+};
+var FALLBACK_NAMES = {tsubo:"tsubo (≈3.31 m²)",jo:"tatami mat (≈1.62 m²)",kibibyte:"kibibyte",mebibyte:"mebibyte",gibibyte:"gibibyte",tebibyte:"tebibyte"};
+
+var state = {lang:"en", cat:"length", from:"km", to:"mi"};
+var $ = function(id){return document.getElementById(id);};
+
+function cat(){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===state.cat) return CATS[i]; }
+function unit(sym){ var u=cat().units; for(var i=0;i<u.length;i++) if(u[i][0]===sym) return u[i]; }
+function unitName(u){
+  try{
+    var dn = new Intl.DisplayNames([state.lang],{type:"unit"});
+    var n = dn.of(u[1]);
+    if(n && n!==u[1]) return n;
+  }catch(e){}
+  return FALLBACK_NAMES[u[1]] || u[1].replace(/-/g," ");
+}
+function parseVal(){
+  var s = $("value").value.replace(/,/g,".").replace(/[^\d.\-eE]/g,"");
+  var v = parseFloat(s);
+  return isFinite(v) ? v : null;
+}
+function convert(v, fromSym, toSym){
+  if(state.cat==="temp"){
+    var c = fromSym==="°C" ? v : fromSym==="°F" ? (v-32)*5/9 : v-273.15;
+    return toSym==="°C" ? c : toSym==="°F" ? c*9/5+32 : c+273.15;
+  }
+  return v * unit(fromSym)[2] / unit(toSym)[2];
+}
+function fmt(v){
+  if(v===null || !isFinite(v)) return "–";
+  if(v!==0 && (Math.abs(v)>=1e15 || Math.abs(v)<1e-9))
+    return v.toExponential(6).replace(/\.?0+e/,"e");
+  try{
+    return new Intl.NumberFormat(state.lang,{maximumSignificantDigits:10}).format(v);
+  }catch(e){ return String(Math.round(v*1e10)/1e10); }
+}
+function plain(v){ /* copy-friendly number */
+  if(v===null||!isFinite(v)) return "";
+  if(v!==0 && (Math.abs(v)>=1e15 || Math.abs(v)<1e-9)) return v.toExponential(6);
+  return String(parseFloat(v.toPrecision(10)));
+}
+
+function renderCats(){
+  var t=T[state.lang], box=$("cats"); box.innerHTML="";
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="cat";
+    b.setAttribute("aria-pressed", c.id===state.cat ? "true":"false");
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+c.icon+'</svg><span></span>';
+    b.querySelector("span").textContent=t.cats[c.id];
+    b.onclick=function(){
+      if(state.cat===c.id) return;
+      state.cat=c.id; state.from=DEFAULTS[c.id][0]; state.to=DEFAULTS[c.id][1];
+      if(c.id==="temp") $("value").value="20"; else if($("value").value===""||parseVal()===null) $("value").value="1";
+      renderAll();
+    };
+    box.appendChild(b);
+  });
+}
+function fillSelect(sel, selected){
+  sel.innerHTML="";
+  cat().units.forEach(function(u){
+    var o=document.createElement("option");
+    o.value=u[0]; o.textContent=u[0]+" — "+unitName(u);
+    if(u[0]===selected) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+function renderPresets(){
+  var box=$("presets"); box.innerHTML="";
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.className="preset";
+    b.textContent=p[1]+" "+p[2]+" → "+p[3];
+    b.onclick=function(){
+      state.cat=p[0]; state.from=p[2]; state.to=p[3];
+      $("value").value=String(p[1]);
+      renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    box.appendChild(b);
+  });
+}
+function renderResult(){
+  var v=parseVal();
+  var r = v===null ? null : convert(v,state.from,state.to);
+  $("result").textContent=fmt(r);
+  $("resultUnit").textContent = r===null ? "" : state.to;
+  $("formula").textContent = r===null ? "" :
+    fmt(v)+" "+state.from+" = "+fmt(r)+" "+state.to;
+  /* all-units list */
+  var box=$("allList"); box.innerHTML="";
+  cat().units.forEach(function(u){
+    var val = v===null ? null : convert(v,state.from,u[0]);
+    var row=document.createElement("button");
+    row.type="button"; row.className="allrow"+(u[0]===state.to?" current":"");
+    var left=document.createElement("span"); left.className="uname";
+    var b=document.createElement("b"); b.textContent=u[0];
+    left.appendChild(b); left.appendChild(document.createTextNode("  "+unitName(u)));
+    var right=document.createElement("span"); right.className="uval";
+    right.textContent=fmt(val)+" "+u[0];
+    row.appendChild(left); row.appendChild(right);
+    row.onclick=function(){ if(val!==null) copyText(plain(val)+" "+u[0]); };
+    box.appendChild(row);
+  });
+}
+function renderAll(){
+  var t=T[state.lang];
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir = state.lang==="ar" ? "rtl" : "ltr";
+  $("hint").textContent=t.hint;
+  $("fromLabel").textContent=t.from;
+  $("toLabel").textContent=t.to;
+  $("resultLabel").textContent=t.result;
+  $("copyLabel").textContent=t.copy;
+  $("clearLabel").textContent=t.clear;
+  $("commonTitle").textContent=t.common;
+  $("commonSub").textContent=t.commonSub;
+  $("allTitle").textContent=t.all+" · "+t.cats[state.cat];
+  $("allSub").textContent=t.allSub;
+  $("swap").setAttribute("aria-label",t.swap);
+  renderCats();
+  fillSelect($("fromUnit"),state.from);
+  fillSelect($("toUnit"),state.to);
+  renderPresets();
+  renderResult();
+}
+
+var toastTimer=null;
+function toast(msg){
+  var el=$("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove("show");},1800);
+}
+function copyText(s){
+  function done(){ toast(T[state.lang].copied+": "+s); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(done,function(){fallback();});
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=s; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
+
+/* ---------- wiring ---------- */
+var langSel=$("langSel");
+LANGS.forEach(function(l){
+  var o=document.createElement("option"); o.value=l[0]; o.textContent=l[1];
+  langSel.appendChild(o);
+});
+(function detect(){
+  var nav=(navigator.language||"en").toLowerCase().split("-")[0];
+  state.lang = T[nav] ? nav : "en";
+  langSel.value=state.lang;
+})();
+langSel.onchange=function(){ state.lang=langSel.value; renderAll(); };
+
+$("value").addEventListener("input",renderResult);
+$("fromUnit").onchange=function(){ state.from=this.value; renderResult(); };
+$("toUnit").onchange=function(){ state.to=this.value; renderResult(); };
+var swapTurns=0;
+$("swap").onclick=function(){
+  var tmp=state.from; state.from=state.to; state.to=tmp;
+  swapTurns+=180;
+  this.style.transform="rotate("+swapTurns+"deg)";
+  fillSelect($("fromUnit"),state.from);
+  fillSelect($("toUnit"),state.to);
+  renderResult();
+};
+$("copyBtn").onclick=function(){
+  var v=parseVal(); if(v===null) return;
+  copyText(plain(convert(v,state.from,state.to))+" "+state.to);
+};
+$("clearBtn").onclick=function(){ $("value").value=""; renderResult(); $("value").focus(); };
+
+renderAll();
+</script>
+</body>
+</html>
