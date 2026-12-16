@@ -73,6 +73,11 @@
     .row input[type="text"]{font-size:22px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Duo (2026-12-16): system pill covers top-right language select
+   in closed (no safe-area-right in this app). Shift top row left 84px. */
+@media(min-width:440px) and (max-width:520px){
+  .topbar{padding-right:84px}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
