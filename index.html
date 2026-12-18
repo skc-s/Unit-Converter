@@ -8,9 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Length, weight, temperature, volume and more — instant unit conversion.">
+<meta name="description" content="長さ・重さ・温度・容量・面積・速度などの単位をかんたんに変換できる無料ツール。登録不要、ブラウザですぐ使えます。Length, weight, temperature, volume and more — instant unit conversion.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="単位変換 無料｜長さ・重さ・温度・容量をかんたん変換">
+<meta property="og:description" content="長さ・重さ・温度・容量などの単位をかんたんに変換できる無料ツール。登録不要、ブラウザですぐ使えます。">
+<meta property="og:url" content="https://skc-s.github.io/Unit-Converter/">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="icons/icon-192.png">
-<title>単位変換</title>
+<title>単位変換 無料｜長さ・重さ・温度・容量をかんたん変換</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:#fff}
@@ -86,7 +91,7 @@
 <body>
 <main class="wrap">
   <div class="topbar">
-    <p class="hint" id="hint"></p>
+    <div><a href="https://skc-s.github.io/Free-App-Store/" style="font-size:13px;font-weight:bold;color:#2563eb;text-decoration:none">🏠 Free App Store</a><p class="hint" id="hint" style="margin-top:4px"></p></div>
     <div class="lang">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
       <select id="langSel" aria-label="Language"></select>
@@ -388,5 +393,6 @@ $("clearBtn").onclick=function(){ $("value").value=""; renderResult(); $("value"
 
 renderAll();
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6c8162f326f24eda98be4ffb43134be2"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
